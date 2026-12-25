@@ -1,0 +1,39 @@
+<svg width="689" height="505" viewBox="0 0 689 505" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_g_21_132)">
+<path d="M223.399 179.301C218.565 179.389 214.876 180.585 212.252 182.969C209.581 185.397 206.902 187.802 204.208 190.199C164.746 224.529 123.411 260.048 95.0052 305.557C75.5097 337.443 56.6689 382.162 82.8394 416.838C114.571 446.614 159.16 431.313 194.061 420.482C201.225 418 207.354 415.651 214.399 412.801C207.237 415.341 201.005 417.382 193.764 419.559C158.61 429.229 113.357 440.852 86.8236 413.375C64.5785 382.882 82.3547 340.02 101.792 310.046C130.486 265.985 170.677 232.153 210.652 197.448C213.371 195.035 216.078 192.607 218.779 190.153C221.432 187.742 222.982 184.118 223.399 179.301Z" fill="url(#paint0_linear_21_132)"/>
+</g>
+<g filter="url(#filter1_fg_21_132)">
+<path d="M465.513 324.884C470.346 324.796 474.036 323.6 476.66 321.216C479.331 318.788 482.01 316.383 484.703 313.986C524.166 279.656 565.5 244.137 593.906 198.628C613.402 166.742 632.243 122.023 606.072 87.3471C574.341 57.571 529.751 72.8723 494.85 83.7029C487.687 86.1855 481.557 88.5337 474.513 91.3837C481.675 88.8439 487.906 86.8029 495.148 84.6259C530.301 74.9557 575.554 63.333 602.088 90.8098C624.333 121.304 606.557 164.165 587.119 194.139C558.426 238.2 518.234 272.032 478.259 306.737C475.54 309.151 472.834 311.578 470.132 314.032C467.479 316.443 465.93 320.067 465.513 324.884Z" fill="url(#paint1_linear_21_132)"/>
+</g>
+<defs>
+<filter id="filter0_g_21_132" x="0" y="109.301" width="293.399" height="394.884" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.99900001287460327 0.99900001287460327" numOctaves="3" seed="3151" />
+<feDisplacementMap in="shape" scale="140" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_21_132">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<filter id="filter1_fg_21_132" x="395.513" y="0" width="293.399" height="394.884" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="0.5" result="effect1_foregroundBlur_21_132"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.99900001287460327 0.99900001287460327" numOctaves="3" seed="3151" />
+<feDisplacementMap in="effect1_foregroundBlur_21_132" scale="140" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect2_texture_21_132">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<linearGradient id="paint0_linear_21_132" x1="148.456" y1="179.301" x2="148.456" y2="431.884" gradientUnits="userSpaceOnUse">
+<stop stop-color="#D2AF72" stop-opacity="0"/>
+<stop offset="0.524038" stop-color="#D2AF72"/>
+<stop offset="1" stop-color="#6C5A3B" stop-opacity="0.75"/>
+</linearGradient>
+<linearGradient id="paint1_linear_21_132" x1="540.456" y1="72.3013" x2="540.456" y2="324.884" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6C5A3B" stop-opacity="0.76"/>
+<stop offset="0.365385" stop-color="#D2AF72"/>
+<stop offset="1" stop-color="#6C5A3B" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

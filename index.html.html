@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Фон на весь экран</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0a0404;
+    overflow: hidden;
+  }
+
+  .bg-layer {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: min(100vw, calc(100dvh * 9 / 16));
+    height: min(100dvh, calc(100vw * 16 / 9));
+    transform: translate(-50%, -50%);
+    background: #0a0404 url("img/Image_34b1a9aa20d1fcd9.jpeg") center / 100% 100% no-repeat;
+    will-change: transform;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .phone {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 1;
+    width: min(100vw, calc(100dvh * 9 / 16));
+    height: min(100dvh, calc(100vw * 16 / 9));
+    transform: translate(-50%, -50%);
+    background: transparent;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+
+  /* Слои с руками (женская и мужская части) */
+  .hands-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform, opacity;
+  }
+
+  /* Женская часть — едет слева, затем «дышит» */
+  .hands-wife {
+    animation:
+      hands-wife-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both,
+      hands-breathe 5.5s ease-in-out 1.6s infinite;
+  }
+
+  @keyframes hands-wife-in {
+    from {
+      transform: translateX(-18%) scale(1.04);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Мужская часть — едет справа, затем «дышит» */
+  .hands-husband {
+    animation:
+      hands-husband-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both,
+      hands-breathe 5.5s ease-in-out 1.6s infinite;
+  }
+
+  @keyframes hands-husband-in {
+    from {
+      transform: translateX(18%) scale(1.04);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Микро-движение вверх-вниз (дыхание) */
+  @keyframes hands-breathe {
+    0%   { transform: translateY(0); }
+    50%  { transform: translateY(-4px); }
+    100% { transform: translateY(0); }
+  }
+
+  /* Слой лучей */
+  .rays-layer {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 85%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 0;
+    animation: rays-spin 360s linear infinite;
+    will-change: transform;
+  }
+
+  /* Слой звёзд A */
+  .stars-a-layer {
+    position: absolute;
+    left: 50%;
+    top: 32%;
+    width: 80%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+    animation: stars-a-twinkle 4s ease-in-out infinite;
+  }
+
+  @keyframes stars-a-twinkle {
+    0%   { opacity: 1; }
+    25%  { opacity: 0.35; }
+    50%  { opacity: 0.9; }
+    75%  { opacity: 0.2; }
+    100% { opacity: 1; }
+  }
+
+  /* Слой звёзд B */
+  .stars-b-layer {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: 88%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+    animation: stars-b-twinkle 5.7s ease-in-out infinite;
+    animation-delay: -2.1s;
+  }
+
+  @keyframes stars-b-twinkle {
+    0%   { opacity: 0.2; }
+    25%  { opacity: 0.95; }
+    50%  { opacity: 0.4; }
+    75%  { opacity: 1; }
+    100% { opacity: 0.2; }
+  }
+
+  /* Слой звёзд C */
+  .stars-c-layer {
+    position: absolute;
+    left: 50%;
+    top: 31%;
+    width: 88%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+
+  /* Слой звёзд 4 — БЕЗ анимации */
+  .stars_4-layer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Слой галактики */
+  .galaxy-layer {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 95%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform;
+  }
+
+  @keyframes rays-spin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to   { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  /*
+    Звезда GG — циклическое встряхивание.
+    Полный цикл = 12s:
+      0–1.4s   — встряхивание
+      1.4–7.5s — звезда спокойна, сыплется пыль
+      7.5–12s  — пауза перед следующим встряхиванием
+  */
+  .star-gg-layer {
+    position: absolute;
+    left: 50%;
+    top: 5.5%;
+    width: 25%;
+    height: auto;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 2;
+    will-change: transform;
+  }
+
+  @keyframes star-gg-shake {
+    0%    { transform: translate(-50%, -50%) rotate(0deg); }
+    1.5%  { transform: translate(-50%, -50%) rotate(-8deg); }
+    3%    { transform: translate(-50%, -50%) rotate(7deg); }
+    4.5%  { transform: translate(-50%, -50%) rotate(-6deg); }
+    6%    { transform: translate(-50%, -50%) rotate(5deg); }
+    7.5%  { transform: translate(-50%, -50%) rotate(-4deg); }
+    9%    { transform: translate(-50%, -50%) rotate(3deg); }
+    10.45% { transform: translate(-50%, -50%) rotate(0deg); }
+    100%  { transform: translate(-50%, -50%) rotate(0deg); }
+  }
+
+  /* Контейнер для звёздной пыли (совпадает с центром star_gg) */
+  .star-gg-dust {
+    position: absolute;
+    left: 50%;
+    top: 5.5%;
+    width: 25%;
+    height: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Частицы пыли */
+  .dust {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+
+    background: radial-gradient(
+      circle,
+      rgba(255, 245, 200, 1) 0%,
+      rgba(255, 220, 130, 0.8) 40%,
+      rgba(255, 200, 90, 0) 70%
+    );
+
+    box-shadow:
+      0 0 8px rgba(255, 230, 150, 0.8),
+      0 0 16px rgba(255, 200, 90, 0.4);
+
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+
+  @keyframes dust-fall {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.3);
+    }
+
+    10% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.85;
+      transform:
+        translate(
+          calc(-50% + var(--dx) * 0.5),
+          calc(-50% + var(--fall) * 0.5)
+        )
+        scale(0.9);
+    }
+
+    85% {
+      opacity: 0.4;
+    }
+
+    100% {
+      opacity: 0;
+      transform:
+        translate(
+          calc(-50% + var(--dx)),
+          calc(-50% + var(--fall))
+        )
+        scale(0.5);
+    }
+  }
+
+  /* Картинка с именами в центре */
+  .names-layer {
+    position: absolute;
+    left: 50%;
+    top: 37.5%;
+    transform: translate(-50%, -50%);
+    width: 58%;
+    height: auto;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* SVG-рамка */
+  .frame-layer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 96%;
+    height: 96%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 4;
+    object-fit: contain;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" aria-hidden="true"></div>
+
+<div class="phone">
+  <img class="hands-layer hands-wife" src="img/wife_50f5db7c928cee9b.png" alt="">
+  <img class="hands-layer hands-husband" src="img/husband_1600eb3079ab0fb6.png" alt="">
+
+  <!-- Слои вокруг имён (под руками) -->
+  <img class="galaxy-layer" src="img/galaxy.png" alt="">
+  <img class="stars-a-layer" src="img/stars-a.svg" alt="">
+  <img class="stars-b-layer" src="img/stars-b.svg" alt="">
+  <img class="stars-c-layer" src="img/stars-c.svg" alt="">
+  <img class="stars_4-layer" src="img/stars_4.svg" alt="">
+  <img class="rays-layer" src="img/rays.svg" alt="">
+
+  <img class="star-gg-layer" src="img/star_gg.svg" alt="">
+
+  <!-- Звёздная пыль из star_gg -->
+  <div class="star-gg-dust" id="starDust" aria-hidden="true"></div>
+
+  <!-- Имена в центре -->
+  <img class="names-layer" src="img/Sergey&Irina.png" alt="Сергей и Ирина">
+
+  <!-- SVG-рамка -->
+  <img class="frame-layer" src="img/frame.svg" alt="">
+</div>
+
+<script>
+(() => {
+  const container = document.getElementById('starDust');
+  const star = document.querySelector('.star-gg-layer');
+
+  if (!container || !star) return;
+
+  const CYCLE = 13400;
+  const SHAKE_END = 1400;
+  const EMIT_DURATION = 10000;
+
+  const SPAWN_INTERVAL = 140;
+
+  const LIFE_MIN = 6500;
+  const LIFE_MAX = 10000;
+
+  const SPREAD_SHORT = 340;
+  const SPREAD_LONG = 520;
+
+  const FALL_MIN_SHORT = 90;
+  const FALL_MAX_SHORT = 220;
+  const FALL_MIN_LONG = 180;
+  const FALL_MAX_LONG = 380;
+
+  let seed = 777;
+
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  let spawnTimer = null;
+  let stopTimer = null;
+  let startTimer = null;
+
+  function createDust() {
+    const el = document.createElement('span');
+    el.className = 'dust';
+
+    const isLong = rand() < 0.35;
+
+    const spread = isLong ? SPREAD_LONG : SPREAD_SHORT;
+    const dx = (rand() - 0.5) * spread;
+
+    const fallMin = isLong ? FALL_MIN_LONG : FALL_MIN_SHORT;
+    const fallMax = isLong ? FALL_MAX_LONG : FALL_MAX_SHORT;
+    const fall = fallMin + rand() * (fallMax - fallMin);
+
+    const size = 3 + rand() * 5;
+
+    el.style.setProperty('--dx', dx.toFixed(1) + 'px');
+    el.style.setProperty('--fall', fall.toFixed(1) + 'px');
+
+    el.style.width = size.toFixed(1) + 'px';
+    el.style.height = size.toFixed(1) + 'px';
+
+    const life = LIFE_MIN + rand() * (LIFE_MAX - LIFE_MIN);
+
+    el.style.animation = `dust-fall ${life}ms linear forwards`;
+
+    el.addEventListener('animationend', () => {
+      el.remove();
+    });
+
+    container.appendChild(el);
+  }
+
+  function startEmission() {
+    clearInterval(spawnTimer);
+    clearTimeout(stopTimer);
+
+    createDust();
+
+    spawnTimer = setInterval(() => {
+      createDust();
+    }, SPAWN_INTERVAL);
+
+    stopTimer = setTimeout(() => {
+      clearInterval(spawnTimer);
+      spawnTimer = null;
+    }, EMIT_DURATION);
+  }
+
+  function scheduleEmission() {
+    clearTimeout(startTimer);
+
+    startTimer = setTimeout(() => {
+      startEmission();
+    }, SHAKE_END);
+  }
+
+  star.addEventListener('animationstart', scheduleEmission);
+  star.addEventListener('animationiteration', scheduleEmission);
+
+  star.style.animation = `star-gg-shake ${CYCLE}ms linear infinite`;
+})();
+</script>
+
+</body>
+</html>
