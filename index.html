@@ -9,38 +9,108 @@
 
   html, body {
     margin: 0;
-    height: 100%;
+    min-height: 100%;
     background: #0a0404;
-    overflow: hidden;
   }
 
-  .bg-layer {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    width: min(100vw, calc(100dvh * 9 / 16));
-    height: min(100dvh, calc(100vw * 16 / 9));
-    transform: translate(-50%, -50%);
-    background: #0a0404 url("img/Image_34b1a9aa20d1fcd9.jpeg") center / 100% 100% no-repeat;
-    will-change: transform;
+.phone-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
     z-index: 0;
+  }
+
+  .phone-bg__img {
+    position: absolute;
+    left: 0;
+    top: -15%;
+    width: 100%;
+    height: 116%; /* запас по высоте, чтобы при сдвиге не было просветов */
+    background: #0a0404 url("img/Image_34b1a9aa20d1fcd9.jpeg") center / cover no-repeat;
+    transform: translate3d(0, 0, 0) scale(1.04);
+    will-change: transform;
+  }
+
+  .pages {
+    --page-h: min(100dvh, calc(100vw * 16 / 9));
+    --page-w: min(100vw, calc(100dvh * 9 / 16));
+    position: relative;
+    width: 100%;
+    height: calc(2 * var(--page-h));
+  }
+
+  .phone,
+  .phone-2,
+  .phone-overlay {
+    position: absolute;
+    left: 50%;
+    width: var(--page-w);
+    height: var(--page-h);
+    transform: translateX(-50%);
+    background: transparent;
+    overflow: hidden;
+    touch-action: manipulation;
     pointer-events: none;
   }
 
   .phone {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    z-index: 1;
-    width: min(100vw, calc(100dvh * 9 / 16));
-    height: min(100dvh, calc(100vw * 16 / 9));
-    transform: translate(-50%, -50%);
-    background: transparent;
-    overflow: hidden;
-    touch-action: manipulation;
+    top: 0;
+    z-index: 1; /* руки и базовые слои */
   }
 
-  /* Слои с руками (женская и мужская части) */
+  .phone-2 {
+    top: var(--page-h);
+    z-index: 4; /* вторая страница выше тумана */
+  }
+
+  /* Оверлей первой страницы: звёзды, имена и рамка НАД туманом */
+  .phone-overlay {
+    top: 0;
+    z-index: 5;
+  }
+
+  /* Разделитель-туман: над руками (.phone = 1), но под звёздами/рамкой (.phone-overlay = 5) и .phone-2 (4) */
+  .fog-divider {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--page-h) - var(--page-h) * 0.31);
+    width: var(--page-w);
+    height: calc(var(--page-h) * 0.52);
+    transform: translateX(-50%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Неанимированная дымчатая подложка в стиле картинки */
+  .fog-divider::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(18, 24, 32, 0) 0%,
+      rgba(36, 45, 56, 0.52) 28%,
+      rgba(22, 29, 38, 100) 52%,
+      rgba(36, 45, 56, 0.52) 76%,
+      rgba(18, 24, 32, 0) 100%
+    );
+  }
+
+  .fog-divider canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+    background: transparent;
+    z-index: 1;
+    opacity: 1;
+  }
+
+  /* Слои с руками */
   .hands-layer {
     position: absolute;
     inset: 0;
@@ -52,7 +122,6 @@
     will-change: transform, opacity;
   }
 
-  /* Женская часть — едет слева, затем «дышит» */
   .hands-wife {
     animation:
       hands-wife-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both,
@@ -60,17 +129,10 @@
   }
 
   @keyframes hands-wife-in {
-    from {
-      transform: translateX(-18%) scale(1.04);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0) scale(1);
-      opacity: 1;
-    }
+    from { transform: translateX(-18%) scale(1.04); opacity: 0; }
+    to   { transform: translateX(0) scale(1); opacity: 1; }
   }
 
-  /* Мужская часть — едет справа, затем «дышит» */
   .hands-husband {
     animation:
       hands-husband-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both,
@@ -78,24 +140,16 @@
   }
 
   @keyframes hands-husband-in {
-    from {
-      transform: translateX(18%) scale(1.04);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0) scale(1);
-      opacity: 1;
-    }
+    from { transform: translateX(18%) scale(1.04); opacity: 0; }
+    to   { transform: translateX(0) scale(1); opacity: 1; }
   }
 
-  /* Микро-движение вверх-вниз (дыхание) */
   @keyframes hands-breathe {
     0%   { transform: translateY(0); }
     50%  { transform: translateY(-4px); }
     100% { transform: translateY(0); }
   }
 
-  /* Слой лучей */
   .rays-layer {
     position: absolute;
     left: 50%;
@@ -105,24 +159,21 @@
     transform-origin: center center;
     transform: translate(-50%, -50%) rotate(0deg);
     pointer-events: none;
-    z-index: 0;
+    z-index: 1;
     animation: rays-spin 360s linear infinite;
     will-change: transform;
   }
 
-  /* Слой звёзд A */
   .stars-a-layer {
     position: absolute;
     left: 50%;
     top: 32%;
     width: 80%;
     height: auto;
-    transform-origin: center center;
     transform: translate(-50%, -50%) rotate(0deg);
     pointer-events: none;
-    z-index: 0;
-    will-change: transform, opacity;
-    animation: stars-a-twinkle 4s ease-in-out infinite;
+    z-index: 1;
+    animation: stars-a-twinkle 2s ease-in-out infinite;
   }
 
   @keyframes stars-a-twinkle {
@@ -133,20 +184,17 @@
     100% { opacity: 1; }
   }
 
-  /* Слой звёзд B */
   .stars-b-layer {
     position: absolute;
     left: 50%;
     top: 30%;
     width: 88%;
     height: auto;
-    transform-origin: center center;
     transform: translate(-50%, -50%) rotate(0deg);
     pointer-events: none;
-    z-index: 0;
-    will-change: transform, opacity;
-    animation: stars-b-twinkle 5.7s ease-in-out infinite;
-    animation-delay: -2.1s;
+    z-index: 1;
+    animation: stars-b-twinkle 2.8s ease-in-out infinite;
+    animation-delay: -1.1s;
   }
 
   @keyframes stars-b-twinkle {
@@ -157,45 +205,36 @@
     100% { opacity: 0.2; }
   }
 
-  /* Слой звёзд C */
-  .stars-c-layer {
+  .stars-c-layer,
+  .galaxy-layer {
     position: absolute;
     left: 50%;
     top: 31%;
     width: 88%;
     height: auto;
-    transform-origin: center center;
     transform: translate(-50%, -50%) rotate(0deg);
     pointer-events: none;
-    z-index: 0;
-    will-change: transform;
+    z-index: 1;
   }
 
-  /* Слой звёзд 4 — БЕЗ анимации */
+  .galaxy-layer {
+    top: 38%;
+    width: 95%;
+  }
+
   .stars_4-layer {
     position: absolute;
     left: 50%;
     top: 50%;
     width: 100%;
     height: auto;
-    transform-origin: center center;
     transform: translate(-50%, -50%) rotate(0deg);
     pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Слой галактики */
-  .galaxy-layer {
-    position: absolute;
-    left: 50%;
-    top: 38%;
-    width: 95%;
-    height: auto;
-    transform-origin: center center;
-    transform: translate(-50%, -50%) rotate(0deg);
-    pointer-events: none;
-    z-index: 0;
-    will-change: transform;
+    z-index: 2;
+    filter:
+      drop-shadow(0 0 6px rgba(255, 245, 210, 0.5))
+      drop-shadow(0 0 18px rgba(255, 220, 140, 0.3))
+      drop-shadow(0 0 38px rgba(255, 200, 100, 0.05));
   }
 
   @keyframes rays-spin {
@@ -203,39 +242,34 @@
     to   { transform: translate(-50%, -50%) rotate(360deg); }
   }
 
-  /*
-    Звезда GG — циклическое встряхивание.
-    Полный цикл = 12s:
-      0–1.4s   — встряхивание
-      1.4–7.5s — звезда спокойна, сыплется пыль
-      7.5–12s  — пауза перед следующим встряхиванием
-  */
   .star-gg-layer {
     position: absolute;
     left: 50%;
     top: 5.5%;
     width: 25%;
     height: auto;
-    transform-origin: center center;
     transform: translate(-50%, -50%) rotate(0deg);
     pointer-events: none;
-    z-index: 2;
-    will-change: transform;
+    z-index: 3;
+    filter:
+      drop-shadow(0 0 4px rgba(255, 250, 220, 0.4))
+      drop-shadow(0 0 12px rgba(255, 225, 150, 0.35))
+      drop-shadow(0 0 24px rgba(255, 200, 100, 0.1))
+      drop-shadow(0 0 40px rgba(255, 180, 80, 0.02));
   }
 
   @keyframes star-gg-shake {
-    0%    { transform: translate(-50%, -50%) rotate(0deg); }
-    1.5%  { transform: translate(-50%, -50%) rotate(-8deg); }
-    3%    { transform: translate(-50%, -50%) rotate(7deg); }
-    4.5%  { transform: translate(-50%, -50%) rotate(-6deg); }
-    6%    { transform: translate(-50%, -50%) rotate(5deg); }
-    7.5%  { transform: translate(-50%, -50%) rotate(-4deg); }
-    9%    { transform: translate(-50%, -50%) rotate(3deg); }
+    0%     { transform: translate(-50%, -50%) rotate(0deg); }
+    1.5%   { transform: translate(-50%, -50%) rotate(-8deg); }
+    3%     { transform: translate(-50%, -50%) rotate(7deg); }
+    4.5%   { transform: translate(-50%, -50%) rotate(-6deg); }
+    6%     { transform: translate(-50%, -50%) rotate(5deg); }
+    7.5%   { transform: translate(-50%, -50%) rotate(-4deg); }
+    9%     { transform: translate(-50%, -50%) rotate(3deg); }
     10.45% { transform: translate(-50%, -50%) rotate(0deg); }
-    100%  { transform: translate(-50%, -50%) rotate(0deg); }
+    100%   { transform: translate(-50%, -50%) rotate(0deg); }
   }
 
-  /* Контейнер для звёздной пыли (совпадает с центром star_gg) */
   .star-gg-dust {
     position: absolute;
     left: 50%;
@@ -244,10 +278,9 @@
     height: 0;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
   }
 
-  /* Частицы пыли */
   .dust {
     position: absolute;
     left: 50%;
@@ -255,71 +288,62 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-
     background: radial-gradient(
       circle,
       rgba(255, 245, 200, 1) 0%,
       rgba(255, 220, 130, 0.8) 40%,
       rgba(255, 200, 90, 0) 70%
     );
-
     box-shadow:
       0 0 8px rgba(255, 230, 150, 0.8),
       0 0 16px rgba(255, 200, 90, 0.4);
-
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.3);
   }
 
   @keyframes dust-fall {
-    0% {
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.3);
-    }
-
-    10% {
-      opacity: 1;
-    }
-
-    50% {
-      opacity: 0.85;
-      transform:
-        translate(
-          calc(-50% + var(--dx) * 0.5),
-          calc(-50% + var(--fall) * 0.5)
-        )
-        scale(0.9);
-    }
-
-    85% {
-      opacity: 0.4;
-    }
-
-    100% {
-      opacity: 0;
-      transform:
-        translate(
-          calc(-50% + var(--dx)),
-          calc(-50% + var(--fall))
-        )
-        scale(0.5);
-    }
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    10%  { opacity: 1; }
+    50%  { opacity: 0.85; transform: translate(calc(-50% + var(--dx) * 0.5), calc(-50% + var(--fall) * 0.5)) scale(0.9); }
+    85%  { opacity: 0.4; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--fall))) scale(0.5); }
   }
 
-  /* Картинка с именами в центре */
   .names-layer {
     position: absolute;
     left: 50%;
-    top: 37.5%;
-    transform: translate(-50%, -50%);
-    width: 58%;
+    top: 36.5%;
+    width: 70%;
     height: auto;
     pointer-events: none;
-    z-index: 3;
+    z-index: 4;
+    animation: names-in 5.4s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
   }
 
-  /* SVG-рамка */
-  .frame-layer {
+  @keyframes names-in {
+    from { transform: translate(-50%, calc(-50% + 12px)) scale(0.985); opacity: 0; }
+    to   { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  .names-shine-layer {
+    position: absolute;
+    left: 50%;
+    top: 36.5%;
+    width: 70%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 5;
+    animation: shine-in 1.6s ease 1.8s both;
+  }
+
+  @keyframes shine-in {
+    from { opacity: 0; }
+    to   { opacity: 0.8; }
+  }
+
+  .frame-layer,
+  .frame-2-layer {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -327,7 +351,7 @@
     height: 96%;
     transform: translate(-50%, -50%);
     pointer-events: none;
-    z-index: 4;
+    z-index: 6;
     object-fit: contain;
   }
 </style>
@@ -336,127 +360,362 @@
 
 <div class="bg-layer" aria-hidden="true"></div>
 
-<div class="phone">
-  <img class="hands-layer hands-wife" src="img/wife_50f5db7c928cee9b.png" alt="">
-  <img class="hands-layer hands-husband" src="img/husband_1600eb3079ab0fb6.png" alt="">
+<div class="pages">
+  <!-- 1. Руки -->
+  <div class="phone">
+    <div class="phone-bg" aria-hidden="true">
+      <div class="phone-bg__img" data-parallax="0.18"></div>
+    </div>
+    <img class="hands-layer hands-wife" src="img/wife_50f5db7c928cee9b.png" alt="">
+    <img class="hands-layer hands-husband" src="img/husband_1600eb3079ab0fb6.png" alt="">
+  </div>
 
-  <!-- Слои вокруг имён (под руками) -->
-  <img class="galaxy-layer" src="img/galaxy.png" alt="">
-  <img class="stars-a-layer" src="img/stars-a.svg" alt="">
-  <img class="stars-b-layer" src="img/stars-b.svg" alt="">
-  <img class="stars-c-layer" src="img/stars-c.svg" alt="">
-  <img class="stars_4-layer" src="img/stars_4.svg" alt="">
-  <img class="rays-layer" src="img/rays.svg" alt="">
+  <!-- 2. Туман-разделитель: над руками, под звёздами и рамкой -->
+  <section class="fog-divider" aria-hidden="true">
+    <canvas></canvas>
+  </section>
 
-  <img class="star-gg-layer" src="img/star_gg.svg" alt="">
+  <!-- 3. Звёзды, имена и рамка первой страницы поверх тумана -->
+  <div class="phone-overlay" aria-hidden="true">
+    <img class="galaxy-layer" src="img/galaxy.png" alt="">
+    <img class="stars-a-layer" src="img/stars-a.svg" alt="">
+    <img class="stars-b-layer" src="img/stars-b.svg" alt="">
+    <img class="stars-c-layer" src="img/stars-c.svg" alt="">
+    <img class="stars_4-layer" src="img/stars_4.svg" alt="">
+    <img class="rays-layer" src="img/rays.svg" alt="">
 
-  <!-- Звёздная пыль из star_gg -->
-  <div class="star-gg-dust" id="starDust" aria-hidden="true"></div>
+    <img class="star-gg-layer" src="img/star_gg.svg" alt="">
+    <div class="star-gg-dust" id="starDust" aria-hidden="true"></div>
 
-  <!-- Имена в центре -->
-  <img class="names-layer" src="img/Sergey&Irina.png" alt="Сергей и Ирина">
+    <img class="names-layer" src="img/Sergey&Irina.png" alt="Сергей и Ирина">
+    <img class="names-shine-layer" src="img/Sergey&Irina_shine.png" alt="">
 
-  <!-- SVG-рамка -->
-  <img class="frame-layer" src="img/frame.svg" alt="">
+    <img class="frame-layer" src="img/frame.svg" alt="">
+  </div>
+
+  <!-- 4. Вторая страница -->
+  <div class="phone-2">
+    <img class="frame-2-layer" src="img/frame_2.svg" alt="">
+  </div>
 </div>
 
 <script>
 (() => {
-  const container = document.getElementById('starDust');
-  const star = document.querySelector('.star-gg-layer');
+  function initStarDust(containerId, starSelector) {
+    const container = document.getElementById(containerId);
+    const star = document.querySelector(starSelector);
+    if (!container || !star) return;
 
-  if (!container || !star) return;
+    const CYCLE = 13400;
+    const SHAKE_END = 1400;
+    const EMIT_DURATION = 10000;
+    const SPAWN_INTERVAL = 140;
+    const LIFE_MIN = 6500;
+    const LIFE_MAX = 10000;
+    const SPREAD_SHORT = 340;
+    const SPREAD_LONG = 520;
+    const FALL_MIN_SHORT = 90;
+    const FALL_MAX_SHORT = 220;
+    const FALL_MIN_LONG = 180;
+    const FALL_MAX_LONG = 380;
 
-  const CYCLE = 13400;
-  const SHAKE_END = 1400;
-  const EMIT_DURATION = 10000;
+    let seed = 777;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
 
-  const SPAWN_INTERVAL = 140;
+    let spawnTimer = null, stopTimer = null, startTimer = null;
 
-  const LIFE_MIN = 6500;
-  const LIFE_MAX = 10000;
+    function createDust() {
+      const el = document.createElement('span');
+      el.className = 'dust';
+      const isLong = rand() < 0.35;
+      const dx = (rand() - 0.5) * (isLong ? SPREAD_LONG : SPREAD_SHORT);
+      const fallMin = isLong ? FALL_MIN_LONG : FALL_MIN_SHORT;
+      const fallMax = isLong ? FALL_MAX_LONG : FALL_MAX_SHORT;
+      const fall = fallMin + rand() * (fallMax - fallMin);
+      const size = 3 + rand() * 5;
+      const life = LIFE_MIN + rand() * (LIFE_MAX - LIFE_MIN);
 
-  const SPREAD_SHORT = 340;
-  const SPREAD_LONG = 520;
+      el.style.setProperty('--dx', dx.toFixed(1) + 'px');
+      el.style.setProperty('--fall', fall.toFixed(1) + 'px');
+      el.style.width = size.toFixed(1) + 'px';
+      el.style.height = size.toFixed(1) + 'px';
+      el.style.animation = `dust-fall ${life}ms linear forwards`;
+      el.addEventListener('animationend', () => el.remove());
+      container.appendChild(el);
+    }
 
-  const FALL_MIN_SHORT = 90;
-  const FALL_MAX_SHORT = 220;
-  const FALL_MIN_LONG = 180;
-  const FALL_MAX_LONG = 380;
-
-  let seed = 777;
-
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-
-  let spawnTimer = null;
-  let stopTimer = null;
-  let startTimer = null;
-
-  function createDust() {
-    const el = document.createElement('span');
-    el.className = 'dust';
-
-    const isLong = rand() < 0.35;
-
-    const spread = isLong ? SPREAD_LONG : SPREAD_SHORT;
-    const dx = (rand() - 0.5) * spread;
-
-    const fallMin = isLong ? FALL_MIN_LONG : FALL_MIN_SHORT;
-    const fallMax = isLong ? FALL_MAX_LONG : FALL_MAX_SHORT;
-    const fall = fallMin + rand() * (fallMax - fallMin);
-
-    const size = 3 + rand() * 5;
-
-    el.style.setProperty('--dx', dx.toFixed(1) + 'px');
-    el.style.setProperty('--fall', fall.toFixed(1) + 'px');
-
-    el.style.width = size.toFixed(1) + 'px';
-    el.style.height = size.toFixed(1) + 'px';
-
-    const life = LIFE_MIN + rand() * (LIFE_MAX - LIFE_MIN);
-
-    el.style.animation = `dust-fall ${life}ms linear forwards`;
-
-    el.addEventListener('animationend', () => {
-      el.remove();
-    });
-
-    container.appendChild(el);
-  }
-
-  function startEmission() {
-    clearInterval(spawnTimer);
-    clearTimeout(stopTimer);
-
-    createDust();
-
-    spawnTimer = setInterval(() => {
-      createDust();
-    }, SPAWN_INTERVAL);
-
-    stopTimer = setTimeout(() => {
+    function startEmission() {
       clearInterval(spawnTimer);
-      spawnTimer = null;
-    }, EMIT_DURATION);
+      clearTimeout(stopTimer);
+      createDust();
+      spawnTimer = setInterval(createDust, SPAWN_INTERVAL);
+      stopTimer = setTimeout(() => { clearInterval(spawnTimer); spawnTimer = null; }, EMIT_DURATION);
+    }
+
+    function scheduleEmission() {
+      clearTimeout(startTimer);
+      startTimer = setTimeout(startEmission, SHAKE_END);
+    }
+
+    star.addEventListener('animationstart', scheduleEmission);
+    star.addEventListener('animationiteration', scheduleEmission);
+    star.style.animation = `star-gg-shake ${CYCLE}ms linear infinite`;
   }
 
-  function scheduleEmission() {
-    clearTimeout(startTimer);
-
-    startTimer = setTimeout(() => {
-      startEmission();
-    }, SHAKE_END);
-  }
-
-  star.addEventListener('animationstart', scheduleEmission);
-  star.addEventListener('animationiteration', scheduleEmission);
-
-  star.style.animation = `star-gg-shake ${CYCLE}ms linear infinite`;
+  initStarDust('starDust', '.phone-overlay .star-gg-layer');
 })();
 </script>
 
+<script>
+const fogPalettes = {
+  PineMist: ["#10161d", "#485869", "#aebcc9"],
+  Cobalt:   ["#031652", "#093EDF", "#99BEFF"],
+  Ember:    ["#641024", "#FF4D16", "#FFBB98"],
+  Jade:     ["#032735", "#008673", "#7DE8CE"],
+  Iris:     ["#280754", "#7638E1", "#C4A9FF"]
+};
+
+const fogVertex = `
+attribute vec2 pos;
+void main() { gl_Position = vec4(pos, 0., 1.); }
+`;
+
+const fogFragment = `
+precision highp float;
+uniform vec2 size;
+uniform vec3 cursor, ink, color, haze;
+uniform float angle, grain, edge;
+
+float hash(vec2 p) {
+  vec3 v = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
+  v += dot(v, v.yzx + 33.33);
+  return fract((v.x+v.y)*v.z);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f*f*(3.-2.*f);
+  return mix(
+    mix(hash(i), hash(i+vec2(1,0)), f.x),
+    mix(hash(i+vec2(0,1)), hash(i+vec2(1)), f.x),
+    f.y
+  );
+}
+
+float mist(vec2 p) {
+  mat2 rot = mat2(1.63,1.27,-1.27,1.63);
+  float s = 0., a = .55;
+  for (int i = 0; i < 5; i++) {
+    s += a * noise(p);
+    p = rot * p + 13.41;
+    a *= .48;
+  }
+  return s;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / size;
+  uv.y = 1.0 - uv.y;
+
+  vec2 scale = vec2(clamp(size.x / size.y, .7, 2.4), 1.0);
+  vec2 p = (uv - .5) * scale;
+  vec2 drift = vec2(cos(angle) * 0.45, sin(angle) * 0.25);
+
+  // Слоистая горная дымка и тянущиеся полосы как на референсе
+  float bend   = mist(p * 2.1 + drift + vec2(4., 8.));
+  float wisp   = mist(p * vec2(1.9, 4.4) + vec2(bend * 1.4, -bend * 1.2) + drift.yx * .4);
+  float clouds = mist(p * vec2(2.6, 5.8) + vec2(-wisp * 1.1, 1.5 * wisp) + .2 * drift - 5.);
+
+  float wave = .09 * sin(p.x * 2.7 - 0.8 + drift.y)
+             + (bend - .5) * .22
+             + (wisp - .5) * .18;
+
+  float distFromCenter = abs((uv.y + wave * 0.4) - 0.52);
+  float centerBand = 1.0 - smoothstep(0.08, 0.48, distFromCenter);
+
+  // Было: edgeMask резал низ ровно по 0.84..1.0
+  // Стало: верх мягкий, а низ уходит в прозрачность с учётом волн и облаков
+  float topFade = smoothstep(0.0, 0.16, uv.y);
+  float bottomCoord = uv.y + (wave - 0.04) * 0.55 + (clouds - 0.5) * 0.28;
+  float bottomFade = 1.0 - smoothstep(0.68, 1.04, bottomCoord);
+  float edgeMask = topFade * bottomFade;
+
+  float density = smoothstep(0.22, 0.82, clouds * 0.65 + wisp * 0.5);
+  float alpha = clamp(edgeMask * (centerBand * 0.52 + pow(centerBand, 0.75) * density * 0.55), 0.0, 0.94);
+
+  // Тёмные тени в провалах и холодная серо-голубая дымка в гребнях
+  float ridge = smoothstep(0.25, 0.85, clouds * 0.8 + (0.5 - distFromCenter) * 0.4);
+  vec3 c = mix(ink, color, smoothstep(0.15, 0.75, wisp));
+  c = mix(c, haze, clamp(ridge * centerBand * 0.62, 0.0, 0.72));
+
+  float paper = hash(floor(gl_FragCoord.xy)) - .5;
+  float fine  = hash(floor(gl_FragCoord.xy * .57) + 38.) - .5;
+  c += (paper + .45 * fine) * grain * .12;
+
+  gl_FragColor = vec4(c * alpha, alpha);
+}
+`;
+
+function mountFog(canvas, initial) {
+  const parent = canvas.parentElement;
+  const gl = canvas.getContext("webgl", {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    premultipliedAlpha: true
+  });
+  if (!gl || !parent) return;
+
+  const program = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, fogVertex],
+    [gl.FRAGMENT_SHADER, fogFragment]
+  ]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  gl.useProgram(program);
+
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+  const pos = gl.getAttribLocation(program, "pos");
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+  const loc = (s) => gl.getUniformLocation(program, s);
+  const u = {
+    size: loc("size"),
+    cursor: loc("cursor"),
+    angle: loc("angle"),
+    edge: loc("edge"),
+    grain: loc("grain"),
+    colors: [loc("ink"), loc("color"), loc("haze")]
+  };
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let props = initial, t = 0, last = 0, frame = 0, visible = true;
+
+  function paint() {
+    const rgbNext = fogPalettes[props.palette ?? "PineMist"].flatMap((hex) => {
+      const rgb = parseInt(hex.slice(1), 16);
+      return [(rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255];
+    });
+    for (let i = 0; i < 3; i++) gl.uniform3fv(u.colors[i], rgbNext.slice(i * 3, i * 3 + 3));
+    gl.uniform3f(u.cursor, 0.5, 0.5, 0);
+    gl.uniform1f(u.angle, t);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  const moving = () => !(props.paused ?? motion.matches) && (props.speed ?? 1) > 0;
+
+  function tick(now) {
+    frame = 0;
+    if (!visible || document.hidden) { last = 0; return; }
+    const dt = last ? Math.min((now - last) / 1e3, 0.065) : 0;
+    last = now;
+    if (moving()) t += dt * (props.speed ?? 1) * Math.PI / 12;
+    paint();
+    if (moving()) frame = requestAnimationFrame(tick);
+    else last = 0;
+  }
+
+  function wake() {
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  function resize() {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (width <= 0 || height <= 0) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(width * ratio));
+    canvas.height = Math.max(1, Math.round(height * ratio));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(u.size, canvas.width, canvas.height);
+    paint();
+  }
+
+  const observer = new ResizeObserver(resize);
+  const inView = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    wake();
+  });
+
+  observer.observe(canvas);
+  inView.observe(canvas);
+  gl.uniform1f(u.edge, props.horizon ?? 0.375);
+  gl.uniform1f(u.grain, props.grain ?? 0.45);
+  resize();
+
+  return {
+    destroy() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      inView.disconnect();
+      gl.deleteBuffer(buffer);
+      gl.deleteProgram(program);
+    }
+  };
+}
+
+(() => {
+  const canvas = document.querySelector(".fog-divider canvas");
+  if (!canvas) return;
+  const fx = mountFog(canvas, {
+    palette: "PineMist",
+    speed: 1,
+    paused: matchMedia("(prefers-reduced-motion: reduce)").matches
+  });
+  window.addEventListener("pagehide", () => fx?.destroy());
+})();
+</script>
+
+<script>
+(() => {
+  const el = document.querySelector(".phone-bg__img");
+  const page = document.querySelector(".phone");
+  if (!el || !page) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const speed = Number(el.dataset.parallax || 0.18);
+  let rafId = 0;
+
+  function update() {
+    rafId = 0;
+    if (reduceMotion.matches) {
+      el.style.transform = "translate3d(0, 0, 0) scale(1.04)";
+      return;
+    }
+
+    const rect = page.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    // Прогресс прохождения первой страницы от 0 до 1
+    const progress = Math.min(Math.max(-rect.top / Math.max(rect.height, vh), 0), 1);
+    const offsetPx = progress * rect.height * speed;
+
+    el.style.transform = `translate3d(0, ${offsetPx.toFixed(1)}px, 0) scale(1.04)`;
+  }
+
+  function onScroll() {
+    if (!rafId) rafId = requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  reduceMotion.addEventListener?.("change", update);
+  update();
+})();
+</script>
 </body>
 </html>
