@@ -37,8 +37,8 @@
   }
 
   .pages {
-    --page-h: min(100dvh, calc(100vw * 16 / 9));
-    --page-w: min(100vw, calc(100dvh * 9 / 16));
+    --page-h: min(var(--app-vh, 100dvh), calc(100vw * 16 / 9));
+    --page-w: min(100vw, calc(var(--app-vh, 100dvh) * 9 / 16));
     position: relative;
     width: 100%;
     height: calc(2 * var(--page-h));
@@ -180,7 +180,7 @@
     transform-origin: center center;
     transform: translate3d(-50%, -50%, 0) rotate(0deg);
     pointer-events: none;
-    z-index: 1;
+    z-index: 0;
     animation: rays-spin 360s linear infinite;
   }
 
@@ -374,6 +374,33 @@
     animation-play-state: paused !important;
   }
 </style>
+<script>
+(() => {
+  const root = document.documentElement;
+  let baseWidth = window.innerWidth;
+
+  function lockViewportHeight() {
+    const h = window.visualViewport?.height || window.innerHeight;
+    if (h > 0) root.style.setProperty("--app-vh", `${h}px`);
+  }
+
+  lockViewportHeight();
+
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+      baseWidth = window.innerWidth;
+      lockViewportHeight();
+    }, 150);
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    if (Math.abs(window.innerWidth - baseWidth) > 80) {
+      baseWidth = window.innerWidth;
+      lockViewportHeight();
+    }
+  }, { passive: true });
+})();
+</script>
 </head>
 <body>
 
@@ -384,6 +411,7 @@
     <div class="phone-bg" aria-hidden="true">
       <div class="phone-bg__img" data-parallax="0.14"></div>
     </div>
+        <img class="rays-layer" src="img/rays.svg" alt="" decoding="async">
     <img class="hands-layer hands-wife" src="img/wife_50f5db7c928cee9b.png" alt="" decoding="async">
     <img class="hands-layer hands-husband" src="img/husband_1600eb3079ab0fb6.png" alt="" decoding="async">
   </div>
@@ -398,7 +426,7 @@
     <img class="stars-b-layer" src="img/stars-b.svg" alt="" decoding="async">
     <img class="stars-c-layer" src="img/stars-c.svg" alt="" decoding="async">
     <img class="stars_4-layer" src="img/stars_4.svg" alt="" decoding="async">
-    <img class="rays-layer" src="img/rays.svg" alt="" decoding="async">
+
 
     <img class="star-gg-layer" src="img/star_gg.svg" alt="" decoding="async">
     <div class="star-gg-dust" id="starDust" aria-hidden="true"></div>
