@@ -93,10 +93,38 @@
       to bottom,
       rgba(18, 24, 32, 0) 0%,
       rgba(36, 45, 56, 0.52) 28%,
-      rgba(22, 29, 38, 100) 52%,
+      rgba(22, 29, 38, 1) 52%,
       rgba(36, 45, 56, 0.52) 76%,
       rgba(18, 24, 32, 0) 100%
     );
+  }
+
+  /* Подвижная дымка на устройствах, где WebGL недоступен или шейдер не собрался. */
+  .fog-divider.fog-css-fallback::before {
+    background:
+      radial-gradient(ellipse at 22% 55%, rgba(116, 139, 158, 0.42), transparent 48%),
+      radial-gradient(ellipse at 76% 48%, rgba(74, 96, 116, 0.48), transparent 52%),
+      radial-gradient(ellipse at 48% 72%, rgba(24, 35, 48, 0.88), transparent 58%),
+      linear-gradient(to bottom,
+        rgba(18, 24, 32, 0) 0%,
+        rgba(36, 45, 56, 0.52) 28%,
+        rgba(22, 29, 38, 1) 52%,
+        rgba(36, 45, 56, 0.52) 76%,
+        rgba(18, 24, 32, 0) 100%);
+    background-size: 180% 160%, 170% 150%, 160% 180%, 100% 100%;
+    animation: fog-fallback-drift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes fog-fallback-drift {
+    0% {
+      background-position: 0% 40%, 100% 60%, 45% 100%, 0 0;
+    }
+    50% {
+      background-position: 55% 60%, 35% 35%, 70% 45%, 0 0;
+    }
+    100% {
+      background-position: 100% 35%, 0% 70%, 20% 0%, 0 0;
+    }
   }
 
   .fog-divider canvas {
@@ -354,6 +382,17 @@
     z-index: 6;
     object-fit: contain;
   }
+
+  /* Вступительные эффекты ждут, пока браузер подготовит изображения */
+  body:not(.is-ready) .hands-wife,
+  body:not(.is-ready) .hands-husband,
+  body:not(.is-ready) .rays-layer,
+  body:not(.is-ready) .stars-a-layer,
+  body:not(.is-ready) .stars-b-layer,
+  body:not(.is-ready) .names-layer,
+  body:not(.is-ready) .names-shine-layer {
+    animation-play-state: paused !important;
+  }
 </style>
 </head>
 <body>
@@ -465,7 +504,9 @@
     star.style.animation = `star-gg-shake ${CYCLE}ms linear infinite`;
   }
 
-  initStarDust('starDust', '.phone-overlay .star-gg-layer');
+  window.addEventListener('invitationready', () => {
+    initStarDust('starDust', '.phone-overlay .star-gg-layer');
+  }, { once: true });
 })();
 </script>
 
@@ -565,33 +606,77 @@ function mountFog(canvas, initial) {
     alpha: true,
     antialias: false,
     depth: false,
-    premultipliedAlpha: true
+    premultipliedAlpha: true,
+    powerPreference: "low-power"
   });
-  if (!gl || !parent) return;
 
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, fogVertex],
-    [gl.FRAGMENT_SHADER, fogFragment]
-  ]) {
+  // Если WebGL недоступен, включаем подвижную CSS-дымку, а не оставляем фон статичным.
+  if (!gl || !parent) {
+    parent?.classList.add("fog-css-fallback");
+    return null;
+  }
+
+  const precisionInfo = gl.getShaderPrecisionFormat(
+    gl.FRAGMENT_SHADER,
+    gl.HIGH_FLOAT
+  );
+  const precision = precisionInfo && precisionInfo.precision > 0
+    ? "precision highp float;"
+    : "precision mediump float;";
+  const fragmentSource = fogFragment.replace(
+    "precision highp float;",
+    precision
+  );
+
+  function compileShader(type, source) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.warn("Fog shader compile error:", gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
   }
+
+  const vertexShader = compileShader(gl.VERTEX_SHADER, fogVertex);
+  const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+  if (!vertexShader || !fragmentShader) {
+    if (vertexShader) gl.deleteShader(vertexShader);
+    if (fragmentShader) gl.deleteShader(fragmentShader);
+    parent.classList.add("fog-css-fallback");
+    return null;
+  }
+
+  const program = gl.createProgram();
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
   gl.linkProgram(program);
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
+
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.warn("Fog program link error:", gl.getProgramInfoLog(program));
+    gl.deleteProgram(program);
+    parent.classList.add("fog-css-fallback");
+    return null;
+  }
   gl.useProgram(program);
 
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW
+  );
 
   const pos = gl.getAttribLocation(program, "pos");
   gl.enableVertexAttribArray(pos);
   gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
 
-  const loc = (s) => gl.getUniformLocation(program, s);
+  const loc = (name) => gl.getUniformLocation(program, name);
   const u = {
     size: loc("size"),
     cursor: loc("cursor"),
@@ -604,59 +689,98 @@ function mountFog(canvas, initial) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let props = initial, t = 0, last = 0, frame = 0, visible = true;
+  const mobile = window.matchMedia("(max-width: 768px)").matches;
+  let props = initial, t = 0, last = 0, lastPaint = 0;
+  let frame = 0, visible = true;
 
   function paint() {
-    const rgbNext = fogPalettes[props.palette ?? "PineMist"].flatMap((hex) => {
-      const rgb = parseInt(hex.slice(1), 16);
-      return [(rgb >> 16) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255];
+    const palette = fogPalettes[props.palette ?? "PineMist"];
+    const rgb = palette.flatMap((hex) => {
+      const value = parseInt(hex.slice(1), 16);
+      return [
+        (value >> 16) / 255,
+        ((value >> 8) & 255) / 255,
+        (value & 255) / 255
+      ];
     });
-    for (let i = 0; i < 3; i++) gl.uniform3fv(u.colors[i], rgbNext.slice(i * 3, i * 3 + 3));
-    gl.uniform3f(u.cursor, 0.5, 0.5, 0);
-    gl.uniform1f(u.angle, t);
+
+    for (let i = 0; i < 3; i++) {
+      gl.uniform3fv(u.colors[i], rgb.slice(i * 3, i * 3 + 3));
+    }
+    if (u.cursor) gl.uniform3f(u.cursor, 0.5, 0.5, 0);
+    if (u.angle) gl.uniform1f(u.angle, t);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  const moving = () => !(props.paused ?? motion.matches) && (props.speed ?? 1) > 0;
+  // Движение не отключается из-за системной настройки reduced motion:
+  // пользовательский эффект тумана должен оставаться живым.
+  const moving = () => !props.paused && (props.speed ?? 1) > 0;
 
   function tick(now) {
     frame = 0;
-    if (!visible || document.hidden) { last = 0; return; }
-    const dt = last ? Math.min((now - last) / 1e3, 0.065) : 0;
+    if (!visible || document.hidden) {
+      last = 0;
+      return;
+    }
+
+    // На телефонах сохраняем плавное движение при умеренной нагрузке — около 30 FPS.
+    if (mobile && lastPaint && now - lastPaint < 33) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+
+    const dt = last ? Math.min((now - last) / 1000, 0.065) : 0;
     last = now;
+    lastPaint = now;
     if (moving()) t += dt * (props.speed ?? 1) * Math.PI / 12;
     paint();
+
     if (moving()) frame = requestAnimationFrame(tick);
     else last = 0;
   }
 
   function wake() {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && visible && !document.hidden && moving()) {
+      frame = requestAnimationFrame(tick);
+    }
   }
 
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
     if (width <= 0 || height <= 0) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+
+    const deviceRatio = window.devicePixelRatio || 1;
+    // Чуть ниже плотность пикселей на мобильных, при этом CSS-размер не меняется.
+    const ratio = Math.min(deviceRatio, mobile ? 0.9 : 1.5);
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.size, canvas.width, canvas.height);
     paint();
+    wake();
   }
 
   const observer = new ResizeObserver(resize);
   const inView = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    wake();
+    if (visible) {
+      last = 0;
+      wake();
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+    }
   });
 
-  observer.observe(canvas);
-  inView.observe(canvas);
   gl.uniform1f(u.edge, props.horizon ?? 0.375);
   gl.uniform1f(u.grain, props.grain ?? 0.45);
+  observer.observe(canvas);
+  inView.observe(canvas);
   resize();
+
+  // Запасной запуск на случай, если IntersectionObserver на устройстве сработает поздно.
+  setTimeout(wake, 250);
 
   return {
     destroy() {
@@ -668,16 +792,17 @@ function mountFog(canvas, initial) {
     }
   };
 }
-
 (() => {
-  const canvas = document.querySelector(".fog-divider canvas");
-  if (!canvas) return;
-  const fx = mountFog(canvas, {
-    palette: "PineMist",
-    speed: 1,
-    paused: matchMedia("(prefers-reduced-motion: reduce)").matches
-  });
-  window.addEventListener("pagehide", () => fx?.destroy());
+  window.addEventListener("invitationready", () => {
+    const canvas = document.querySelector(".fog-divider canvas");
+    if (!canvas) return;
+    const fx = mountFog(canvas, {
+      palette: "PineMist",
+      speed: 1,
+      paused: false
+    });
+    window.addEventListener("pagehide", () => fx?.destroy());
+  }, { once: true });
 })();
 </script>
 
@@ -715,6 +840,48 @@ function mountFog(canvas, initial) {
   window.addEventListener("resize", onScroll, { passive: true });
   reduceMotion.addEventListener?.("change", update);
   update();
+})();
+</script>
+
+<script>
+/* Запускаем вступление после загрузки и декодирования основных изображений */
+(() => {
+  const imageUrls = [
+    "img/Image_34b1a9aa20d1fcd9.jpeg",
+    "img/wife_50f5db7c928cee9b.png",
+    "img/husband_1600eb3079ab0fb6.png",
+    "img/galaxy.png",
+    "img/stars-a.svg",
+    "img/stars-b.svg",
+    "img/stars-c.svg",
+    "img/stars_4.svg",
+    "img/rays.svg",
+    "img/star_gg.svg",
+    "img/Sergey&Irina.png",
+    "img/Sergey&Irina_shine.png",
+    "img/frame.svg",
+    "img/frame_2.svg"
+  ];
+
+  const preload = (url) => new Promise((resolve) => {
+    const img = new Image();
+    img.onload = async () => {
+      try {
+        if (img.decode) await img.decode();
+      } catch (_) {}
+      resolve();
+    };
+    img.onerror = resolve;
+    img.src = url;
+    if (img.complete) resolve();
+  });
+
+  Promise.all(imageUrls.map(preload)).then(() => {
+    requestAnimationFrame(() => {
+      document.body.classList.add("is-ready");
+      window.dispatchEvent(new Event("invitationready"));
+    });
+  });
 })();
 </script>
 </body>
