@@ -36,6 +36,15 @@
     will-change: transform;
   }
 
+  /* Background for the second page */
+  .phone-bg--2 .phone-bg__img {
+    background-image: url("img/Image_1c04e6d721c11668.jpeg");
+    top: -22%;
+    height: 126%;
+    transform: translate3d(0, 0, 0) scale(1.04);
+    --parallax-y: 0px;
+  }
+
   .pages {
     --page-h: min(var(--app-vh, 100dvh), calc(100vw * 16 / 9));
     --page-w: min(100vw, calc(var(--app-vh, 100dvh) * 9 / 16));
@@ -63,14 +72,28 @@
     z-index: 1;
   }
 
+  /* Фон второй страницы — под туманом */
   .phone-2 {
     top: var(--page-h);
-    z-index: 4;
+    z-index: 1;
   }
 
   .phone-overlay {
     top: 0;
     z-index: 5;
+  }
+
+  /* Отдельный слой для рамки второй страницы — над туманом */
+  .phone-2-frame {
+    position: absolute;
+    left: 50%;
+    top: var(--page-h);
+    width: var(--page-w);
+    height: var(--page-h);
+    transform: translate3d(-50%, 0, 0);
+    pointer-events: none;
+    z-index: 6;
+    overflow: hidden;
   }
 
   .fog-divider {
@@ -242,6 +265,67 @@
     width: 95%;
   }
 
+  /* === Звёзды, галактика и луна второй страницы === */
+  .stars-d-layer {
+    position: absolute;
+    left: 50%;
+    top: 32%;
+    width: 80%;
+    height: auto;
+    transform: translate3d(-50%, -50%, 0);
+    pointer-events: none;
+    z-index: 1;
+    animation: stars-a-twinkle 2s ease-in-out infinite;
+  }
+
+  .stars-e-layer {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: 88%;
+    height: auto;
+    transform: translate3d(-50%, -50%, 0);
+    pointer-events: none;
+    z-index: 1;
+    animation: stars-b-twinkle 2.8s ease-in-out infinite;
+    animation-delay: -1.1s;
+  }
+
+  .stars-f-layer,
+  .stars-g-layer {
+    position: absolute;
+    left: 50%;
+    top: 31%;
+    width: 88%;
+    height: auto;
+    transform: translate3d(-50%, -50%, 0);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .galaxy-2-layer {
+    position: absolute;
+    left: 50%;
+    top: 31%;
+    width: 95%;
+    height: auto;
+    transform: translate3d(-50%, -50%, 0);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .moon-layer {
+    position: absolute;
+    left: 50%;
+    top: 16%;
+    width: 35%;
+    height: auto;
+    transform: translate3d(-50%, -50%, 0);
+    pointer-events: none;
+    z-index: 3;
+    filter: drop-shadow(0 0 18px rgba(220, 230, 255, 0.35));
+  }
+
   .stars_4-layer {
     position: absolute;
     left: 50%;
@@ -369,6 +453,8 @@
   body:not(.is-ready) .rays-layer,
   body:not(.is-ready) .stars-a-layer,
   body:not(.is-ready) .stars-b-layer,
+  body:not(.is-ready) .stars-d-layer,
+  body:not(.is-ready) .stars-e-layer,
   body:not(.is-ready) .names-layer,
   body:not(.is-ready) .names-shine-layer {
     animation-play-state: paused !important;
@@ -437,7 +523,21 @@
     <img class="frame-layer" src="img/frame.svg" alt="" decoding="async">
   </div>
 
+  <!-- Фон второй страницы (под туманом) -->
   <div class="phone-2">
+    <div class="phone-bg phone-bg--2" aria-hidden="true">
+      <div class="phone-bg__img"></div>
+    </div>
+    <img class="galaxy-2-layer" src="img/galaxy_2.png" alt="" decoding="async">
+    <img class="stars-d-layer" src="img/stars_d.svg" alt="" decoding="async">
+    <img class="stars-e-layer" src="img/stars_e.svg" alt="" decoding="async">
+    <img class="stars-f-layer" src="img/stars_f.svg" alt="" decoding="async">
+    <img class="stars-g-layer" src="img/stars_g.svg" alt="" decoding="async">
+    <img class="moon-layer" src="img/moon.png" alt="" decoding="async">
+  </div>
+
+  <!-- Рамка второй страницы (над туманом) -->
+  <div class="phone-2-frame" aria-hidden="true">
     <img class="frame-2-layer" src="img/frame_2.svg" alt="" decoding="async">
   </div>
 </div>
@@ -517,7 +617,7 @@
 
 <script>
 const fogPalettes = {
-  PineMist: ["#10161d", "#485869", "#aebcc9"],
+  PineMist: ["#0a0e18", "#1d293f", "#647a96"],
   Cobalt:   ["#031652", "#093EDF", "#99BEFF"],
   Ember:    ["#641024", "#FF4D16", "#FFBB98"],
   Jade:     ["#032735", "#008673", "#7DE8CE"],
@@ -837,13 +937,20 @@ function mountFog(canvas, initial) {
 (() => {
   const imageUrls = [
     "img/Image_34b1a9aa20d1fcd9.jpeg",
+    "img/Image_1c04e6d721c11668.jpeg",
     "img/wife_50f5db7c928cee9b.png",
     "img/husband_1600eb3079ab0fb6.png",
     "img/galaxy.png",
+    "img/galaxy_2.png",
+    "img/moon.png",
     "img/stars-a.svg",
     "img/stars-b.svg",
     "img/stars-c.svg",
     "img/stars_4.svg",
+    "img/stars_d.svg",
+    "img/stars_e.svg",
+    "img/stars_f.svg",
+    "img/stars_g.svg",
     "img/rays.svg",
     "img/star_gg.svg",
     "img/Sergey&Irina.png",
